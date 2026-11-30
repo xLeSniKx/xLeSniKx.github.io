@@ -895,22 +895,8 @@
 
   applyTheme();
   applyAccent();
-    function route() {
-    const m = location.hash.match(/^#\/(windows|macos|linux|android|games)$/);
-    const isGames = !!m && m[1] === 'games';
-    root.dataset.mode = isGames ? 'games' : 'default';
-    document.getElementById('logoName').innerHTML = isGames ? 'LeSniK <span>Games</span>' : 'LeSniK <span>Labs</span>';
-    if (m) {
-      showCatalog(m[1]);
-      homeEl.hidden = true;
-      catalogEl.hidden = false;
-    } else {
-      homeEl.hidden = false;
-      catalogEl.hidden = true;
-    }
-    closeDrop();
-    window.scrollTo(0, 0);
-  }
+  window.addEventListener('hashchange', route);
+  route();
 </script>
 </body>
 </html>
