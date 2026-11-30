@@ -841,7 +841,7 @@
   NEWS.forEach(n => {
     const tile = el('a', 'news-tile' + (n.button ? ' news-cta' : ''));
     tile.href = n.link;
-    if (n.link.startsWith('http')) { tile.target = '_blank'; tile.rel = 'noopener'; }
+    if (n.link && n.link.startsWith('http')) { tile.target = '_blank'; tile.rel = 'noopener'; }
     tile.appendChild(el('span', 'tag', n.tag));
     tile.appendChild(el('strong', '', n.title));
     tile.appendChild(el('span', '', n.text));
