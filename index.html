@@ -73,7 +73,7 @@
     opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease; }
   .topbar.open .drop { opacity: 1; transform: none; pointer-events: auto; }
   .drop-inner { max-width: 1400px; margin: 0 auto; padding: 22px clamp(12px, 1.5vw, 24px) 24px; }
-  .os-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .os-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
   .os-tile { display: block; padding: 22px; border-radius: 14px; border: 0.5px solid var(--border); background: var(--surface-2); text-decoration: none; transition: border-color 0.2s ease, transform 0.2s ease; }
   .os-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
   .os-tile strong { display: block; font-size: 18px; font-weight: 600; }
@@ -192,6 +192,17 @@
   .dialog b { color: var(--text); }
   .dialog .btns { justify-content: flex-end; margin-top: 18px; }
 
+    /* Раздел игр: неоновый режим */
+  :root[data-mode="games"] { --bg: #07080c; --surface: #0e1018; --surface-2: #151822; --border: #1e2433; }
+  :root[data-mode="games"] .slider,
+  :root[data-mode="games"] .card,
+  :root[data-mode="games"] .news-tile,
+  :root[data-mode="games"] .os-tile,
+  :root[data-mode="games"] .install-card {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
   .reveal.in { opacity: 1; transform: none; }
 
@@ -254,7 +265,19 @@
       image: 'pathfinder-icon.svg'
     }
   ];
-
+  var GAMES = [
+    {
+      os: 'games',
+      name: 'Track & Traction',
+      desc: 'Атмосферный симулятор машиниста электрички. Сейчас в разработке.',
+      version: 'в разработке',
+      size: '',
+      file: '',
+      fileName: '',
+      source: 'https://github.com/xLeSniKx',
+      image: ''
+    }
+  ];
   // Слайды главного экрана. item — название программы из CATALOG или пусто.
   var SLIDES = [
     {
@@ -371,7 +394,7 @@
     }
   ];
 
-  var OS_NAMES = { windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android' };
+  var OS_NAMES = { windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android', games: 'Игры' };
 </script>
 
 <header class="topbar" id="topbar">
@@ -393,7 +416,7 @@
           <path d="M50 138 H150" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
           <path d="M104 153 C 92 146, 110 140, 100 134" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
         </svg>
-        <span class="name">LeSniK <span>Labs</span></span>
+          <span class="name" id="logoName">LeSniK <span>Labs</span></span>
       </span>
       <svg class="hint" id="hint" viewBox="0 0 170 40" aria-hidden="true">
         <defs>
@@ -412,6 +435,7 @@
   <div class="drop" id="drop">
     <div class="drop-inner">
       <div class="os-row">
+        <a class="os-tile" href="#/games"><strong>Игры</strong><span>LeSniK Games</span></a>
         <a class="os-tile" href="#/windows"><strong>Windows</strong><span>Программы для Windows 10 и 11</span></a>
         <a class="os-tile" href="#/macos"><strong>macOS</strong><span>Программы для Mac</span></a>
         <a class="os-tile" href="#/linux"><strong>Linux</strong><span>Программы для Linux</span></a>
@@ -639,7 +663,7 @@
   function showCatalog(os) {
     catTitle.textContent = OS_NAMES[os];
     catGrid.innerHTML = '';
-    const items = CATALOG.filter(i => i.os === os);
+    const items = os === 'games' ? GAMES : CATALOG.filter(i => i.os === os);
 
     if (items.length === 0) {
       catGrid.appendChild(el('div', 'card empty', 'Пока пусто'));
@@ -822,7 +846,22 @@
 
   applyTheme();
   applyAccent();
-  route();
+    function route() {
+    const m = location.hash.match(/^#\/(windows|macos|linux|android|games)$/);
+    const isGames = !!m && m[1] === 'games';
+    root.dataset.mode = isGames ? 'games' : 'default';
+    document.getElementById('logoName').innerHTML = isGames ? 'LeSniK <span>Games</span>' : 'LeSniK <span>Labs</span>';
+    if (m) {
+      showCatalog(m[1]);
+      homeEl.hidden = true;
+      catalogEl.hidden = false;
+    } else {
+      homeEl.hidden = false;
+      catalogEl.hidden = true;
+    }
+    closeDrop();
+    window.scrollTo(0, 0);
+  }
 </script>
 </body>
 </html>
