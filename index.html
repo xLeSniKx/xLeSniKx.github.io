@@ -380,6 +380,20 @@
 
   // Новостная лента под слайдером. Новость добавляется копированием блока.
   var NEWS = [
+        {
+      tag: 'Игры',
+      title: 'Скоро появятся игры',
+      text: 'Теперь на сайте есть раздел «Игры». Первым станет Track & Traction, атмосферный симулятор машиниста электрички. Пока он в разработке, но уже можно посмотреть задумку в каталоге.',
+      link: '#/games',
+      button: 'Смотреть'
+    },
+    {
+      tag: 'Извинения',
+      title: 'Всё выходит медленнее, чем хотелось',
+      text: 'Над всем работает один человек, поэтому релизы идут не так быстро, как хотелось бы. Спасибо, что ждёте и пользуетесь программами. Новое будет выходить по мере готовности, без спешки и в нормальном качестве.',
+      link: 'https://t.me/altz86',
+      button: 'Написать'
+    },
     {
       tag: 'Канал',
       title: 'Мы в Telegram',
@@ -837,23 +851,32 @@
   sliderEl.addEventListener('mouseleave', start);
 
   // При переходе через порог ширины слайды пересобираются
-  mobileQuery.addEventListener('change', () => { stop(); buildSlides(); start(); });
+  mobileQuery.addEventListener('change', () => { stop(); buildSlides(); renderNews(); start(); });
 
   buildSlides();
   start();
 
   // ====== НОВОСТНАЯ ЛЕНТА ======
   const newsBox = document.getElementById('news');
-  NEWS.forEach(n => {
-    const tile = el('a', 'news-tile' + (n.button ? ' news-cta' : ''));
-    tile.href = n.link;
-    if (n.link && n.link.startsWith('http')) { tile.target = '_blank'; tile.rel = 'noopener'; }
-    tile.appendChild(el('span', 'tag', n.tag));
-    tile.appendChild(el('strong', '', n.title));
-    tile.appendChild(el('span', '', n.text));
-    if (n.button) tile.appendChild(el('span', 'btn btn-primary news-btn', n.button));
-    newsBox.appendChild(tile);
-  });
+
+  // Строит ленту заново: на телефоне новости с полем mobile делятся на части
+  function renderNews() {
+    newsBox.innerHTML = '';
+    NEWS.forEach(n => {
+      const parts = (n.mobile && mobileQuery.matches) ? n.mobile : [{ title: n.title, text: n.text }];
+      parts.forEach(part => {
+        const tile = el('a', 'news-tile' + (n.button ? ' news-cta' : ''));
+        tile.href = n.link;
+        if (n.link && n.link.startsWith('http')) { tile.target = '_blank'; tile.rel = 'noopener'; }
+        tile.appendChild(el('span', 'tag', n.tag));
+        tile.appendChild(el('strong', '', part.title));
+        tile.appendChild(el('span', '', part.text));
+        if (n.button) tile.appendChild(el('span', 'btn btn-primary news-btn', n.button));
+        newsBox.appendChild(tile);
+      });
+    });
+  }
+  renderNews();
 
   // ====. КНОПКА «ПОДЕЛИТЬСЯ» ======
   const shareBtn = document.getElementById('shareBtn');
