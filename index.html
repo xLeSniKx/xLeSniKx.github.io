@@ -236,6 +236,27 @@
   }
   .dev-lead { font-size: 17px; color: var(--text-muted); max-width: 680px; margin: 0 0 24px; }
 
+  .reviews-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .review-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 16px; padding: 20px; }
+  .review-card p { margin: 0 0 10px; font-size: 15px; color: var(--text); }
+  .review-card span { font-size: 13px; color: var(--text-muted); }
+  .review-empty { border: 0.5px dashed var(--border); border-radius: 16px; padding: 24px; color: var(--text-muted); font-size: 14px; }
+  .review-form { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
+  .review-form label { font-size: 13px; color: var(--text-muted); }
+  .review-form input[type="text"], .review-form input[type="email"], .review-form textarea { width: 100%; padding: 11px 12px; border-radius: 10px; border: 0.5px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 15px; }
+  .review-form input:focus, .review-form textarea:focus { outline: none; border-color: var(--accent); }
+  .review-form textarea { min-height: 120px; resize: vertical; }
+  .review-consent { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-muted); }
+  .review-status { font-size: 14px; color: var(--accent); min-height: 20px; margin: 0; }
+  .complain-title { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+  .complain-form { display: flex; flex-direction: column; gap: 10px; }
+  .complain-form label { font-size: 13px; color: var(--text-muted); }
+  .complain-form input, .complain-form textarea { width: 100%; padding: 11px 12px; border-radius: 10px; border: 0.5px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 15px; }
+  .complain-form input:focus, .complain-form textarea:focus { outline: none; border-color: var(--accent); }
+  .complain-form textarea { min-height: 110px; resize: vertical; }
+  .complain-form .btns { justify-content: flex-end; margin-top: 4px; }
+  .complain-status { font-size: 14px; color: var(--accent); min-height: 20px; margin: 0; }
+
   
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
   .reveal.in { opacity: 1; transform: none; }
@@ -596,6 +617,27 @@
       </div>
     </div>
   </section>
+    <!-- Страница отзывов -->
+  <section class="catalog" id="reviewsPage" hidden>
+    <p class="back"><a href="#/">← На главную</a></p>
+    <h2>Отзывы</h2>
+    <p class="dev-lead">Напиши, как тебе программы, что работает хорошо и что не очень. Письмо придёт мне, а отзыв, если разрешишь, появится на этой странице.</p>
+    <div class="reviews-list" id="reviewsList"></div>
+    <form class="review-form" id="reviewForm" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="b1a355a0-169f-4a54-aab5-2af572dbe2fe">
+      <input type="hidden" name="subject" value="Отзыв о LeSniK Labs">
+      <input type="hidden" name="from_name" value="Отзыв с сайта">
+      <label for="rName">Имя (необязательно)</label>
+      <input id="rName" name="name" type="text" placeholder="Как тебя называть">
+      <label for="rEmail">Почта, чтобы ответить</label>
+      <input id="rEmail" name="email" type="email" placeholder="you@example.com" required>
+      <label for="rText">Отзыв</label>
+      <textarea id="rText" name="message" placeholder="Что понравилось, что сломалось, что хотелось бы" required></textarea>
+      <label class="review-consent"><input type="checkbox" name="publish" value="да"> Можно опубликовать отзыв на сайте</label>
+      <p class="review-status" id="reviewStatus"></p>
+      <button class="btn btn-primary" type="submit" id="reviewSend">Отправить</button>
+    </form>
+  </section>
 
 </main>
 
@@ -607,15 +649,36 @@
       <p class="foot-text">LeSniK Labs — небольшая студия. Делаем бесплатные программы с открытым кодом для Windows, macOS, Linux и Android. Без рекламы и без регистрации.</p>
       <a class="foot-link" href="https://t.me/altz86" target="_blank" rel="noopener">Telegram: t.me/altz86</a>
       <br><a class="foot-link" href="#/dev">Для разработчиков</a>
+      <br><a class="foot-link" href="#/reviews">Отзывы</a>
     </div>
     <div>
       <button class="btn share-btn" id="shareBtn">Поделиться сайтом</button>
-            <a class="btn complain-btn" id="complainBtn" href="mailto:maks2014881@gmail.com?subject=Жалоба%20или%20вопрос%20по%20LeSniK%20Labs&body=Здравствуйте%2C%20хочу%20сообщить%3A%0A%0A%0A%D0%9C%D0%BE%D0%B9%20контакт%20для%20ответа%3A%20">Пожаловаться</a>
+                        <button class="btn complain-btn" id="complainBtn" type="button">Пожаловаться</button>
       <p class="complain-note">Рассмотрим в течение 30 рабочих лет.</p>
     </div>
   </div>
-  <p class="foot-updated">Последнее обновление: 23 ноября 2026</p>
+  <p class="foot-updated">Последнее обновление: 30 ноября 2026</p>
 </footer>
+
+  <div class="overlay" id="complainBox">
+  <div class="dialog">
+    <h3 class="complain-title">Жалоба или вопрос</h3>
+    <p>Напишите, что случилось. Ответим на почту, которую вы укажете.</p>
+    <form class="complain-form" id="complainForm" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="b1a355a0-169f-4a54-aab5-2af572dbe2fe">
+      <input type="hidden" name="subject" value="Жалоба или вопрос по LeSniK Labs">
+      <label for="cEmail">Ваша почта для ответа</label>
+      <input id="cEmail" type="email" name="email" placeholder="you@example.com" required>
+      <label for="cMsg">Текст</label>
+      <textarea id="cMsg" name="message" placeholder="Опишите проблему или вопрос" required></textarea>
+      <p class="complain-status" id="complainStatus"></p>
+      <div class="btns">
+        <button class="btn" type="button" id="complainCancel">Отмена</button>
+        <button class="btn btn-primary" type="submit" id="complainSend">Отправить</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <!-- Окно подтверждения скачивания -->
 <div class="overlay" id="confirm">
@@ -687,6 +750,10 @@
   const homeEl = document.getElementById('home');
   const catalogEl = document.getElementById('catalog');
   const devEl = document.getElementById('devPage');
+  const reviewsEl = document.getElementById('reviewsPage');
+
+  // Одобренные отзывы: сюда добавляются только те, кто разрешил публикацию
+  var REVIEWS = [];
   const catTitle = document.getElementById('catTitle');
   const catGrid = document.getElementById('catGrid');
 
@@ -716,11 +783,14 @@
     const m = h.match(/^#\/(windows|macos|linux|android|games)$/);
     const isCatalog = !!m;
     const isDev = h === '#/dev';
+    const isReviews = h === '#/reviews';
     setGamesMode(isCatalog && m[1] === 'games');
     if (isCatalog) showCatalog(m[1]);
-    homeEl.hidden = isCatalog || isDev;
+    if (isReviews) renderReviews();
+    homeEl.hidden = isCatalog || isDev || isReviews;
     catalogEl.hidden = !isCatalog;
     devEl.hidden = !isDev;
+    reviewsEl.hidden = !isReviews;
     closeDrop();
     window.scrollTo(0, 0);
   }
@@ -954,6 +1024,75 @@
   } else {
     reveals.forEach(node => node.classList.add('in'));
   }
+    // ====== ОТЗЫВЫ ======
+  function renderReviews() {
+    const box = document.getElementById('reviewsList');
+    box.innerHTML = '';
+    if (REVIEWS.length === 0) {
+      box.appendChild(el('div', 'review-empty', 'Пока отзывов нет. Будь первым.'));
+      return;
+    }
+    REVIEWS.forEach(r => {
+      const card = el('div', 'review-card');
+      card.appendChild(el('p', '', r.text));
+      card.appendChild(el('span', '', r.name || 'Аноним'));
+      box.appendChild(card);
+    });
+  }
+
+  const reviewForm = document.getElementById('reviewForm');
+  const reviewStatus = document.getElementById('reviewStatus');
+  const reviewSend = document.getElementById('reviewSend');
+  reviewForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    reviewSend.disabled = true;
+    reviewStatus.textContent = 'Отправляем...';
+    try {
+      const res = await fetch(reviewForm.action, { method: 'POST', body: new FormData(reviewForm) });
+      const data = await res.json();
+      if (data.success) {
+        reviewStatus.textContent = 'Спасибо, отзыв отправлен.';
+        reviewForm.reset();
+      } else {
+        reviewStatus.textContent = 'Не получилось отправить. Попробуй позже.';
+      }
+    } catch (err) {
+      reviewStatus.textContent = 'Нет соединения. Проверь интернет и попробуй ещё раз.';
+    }
+    reviewSend.disabled = false;
+  });
+    // ====== ОКНО ЖАЛОБЫ ======
+  const complainBox = document.getElementById('complainBox');
+  const complainForm = document.getElementById('complainForm');
+  const complainStatus = document.getElementById('complainStatus');
+  const complainSend = document.getElementById('complainSend');
+
+  document.getElementById('complainBtn').addEventListener('click', () => {
+    complainStatus.textContent = '';
+    complainBox.classList.add('open');
+  });
+  document.getElementById('complainCancel').addEventListener('click', () => complainBox.classList.remove('open'));
+  complainBox.addEventListener('click', e => { if (e.target === complainBox) complainBox.classList.remove('open'); });
+
+  complainForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    complainSend.disabled = true;
+    complainStatus.textContent = 'Отправляем...';
+    try {
+      const res = await fetch(complainForm.action, { method: 'POST', body: new FormData(complainForm) });
+      const data = await res.json();
+      if (data.success) {
+        complainStatus.textContent = 'Спасибо, письмо отправлено.';
+        complainForm.reset();
+        setTimeout(() => complainBox.classList.remove('open'), 1600);
+      } else {
+        complainStatus.textContent = 'Не получилось отправить. Попробуй позже.';
+      }
+    } catch (err) {
+      complainStatus.textContent = 'Нет соединения. Проверь интернет и попробуй ещё раз.';
+    }
+    complainSend.disabled = false;
+  });
 
   applyTheme();
   applyAccent();
