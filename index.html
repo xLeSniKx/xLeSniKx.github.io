@@ -673,49 +673,68 @@
   const slidesBox = document.getElementById('slides');
   const dotsBox = document.getElementById('dots');
   const sliderEl = document.getElementById('slider');
+  const mobileQuery = matchMedia('(max-width: 760px)');
+  let slideEls = [];
+  let dotEls = [];
   let current = 0;
   let timer = null;
 
-  SLIDES.forEach((s, i) => {
-    const slide = el('div', 'slide' + (i === 0 ? ' active' : ''));
-    const info = el('div', 'slide-info');
-    info.appendChild(el('p', 'tag', s.tag));
-    info.appendChild(el('h1', '', s.title));
-    info.appendChild(el('p', '', s.text));
+  // Собирает слайды заново: на телефоне используются части из поля mobile
+  function buildSlides() {
+    slidesBox.innerHTML = '';
+    dotsBox.innerHTML = '';
 
-    const btns = el('div', 'btns');
-    const item = findItem(s.item);
-    if (item) {
-      btns.appendChild(downloadButton(item));
-      const src = el('a', 'btn', 'Исходный код');
-      src.href = item.source; src.target = '_blank'; src.rel = 'noopener';
-      btns.appendChild(src);
-    } else {
-      const more = el('button', 'btn', 'Скоро');
-      more.disabled = true;
-      btns.appendChild(more);
-    }
-    info.appendChild(btns);
+    const list = [];
+    SLIDES.forEach(s => {
+      if (s.mobile && mobileQuery.matches) {
+        s.mobile.forEach(part => list.push(Object.assign({}, s, part)));
+      } else {
+        list.push(s);
+      }
+    });
 
-    const mediaBox = el('div', 'slide-media');
-    if (s.image) {
-      const img = el('img');
-      img.src = s.image; img.alt = '';
-      mediaBox.appendChild(img);
-    }
+    list.forEach((s, i) => {
+      const slide = el('div', 'slide' + (i === 0 ? ' active' : ''));
+      const info = el('div', 'slide-info');
+      info.appendChild(el('p', 'tag', s.tag));
+      info.appendChild(el('h1', '', s.title));
+      info.appendChild(el('p', '', s.text));
 
-    slide.appendChild(info);
-    slide.appendChild(mediaBox);
-    slidesBox.appendChild(slide);
+      const btns = el('div', 'btns');
+      const item = findItem(s.item);
+      if (item) {
+        btns.appendChild(downloadButton(item));
+        const src = el('a', 'btn', 'Исходный код');
+        src.href = item.source; src.target = '_blank'; src.rel = 'noopener';
+        btns.appendChild(src);
+      } else {
+        const more = el('button', 'btn', 'Скоро');
+        more.disabled = true;
+        btns.appendChild(more);
+      }
+      info.appendChild(btns);
 
-    const dot = el('button', 'dot' + (i === 0 ? ' active' : ''));
-    dot.setAttribute('aria-label', 'Слайд ' + (i + 1));
-    dot.addEventListener('click', () => { show(i); restart(); });
-    dotsBox.appendChild(dot);
-  });
+      const mediaBox = el('div', 'slide-media');
+      if (s.image) {
+        const img = el('img');
+        img.src = s.image; img.alt = '';
+        mediaBox.appendChild(img);
+      }
 
-  const slideEls = slidesBox.querySelectorAll('.slide');
-  const dotEls = dotsBox.querySelectorAll('.dot');
+      slide.appendChild(info);
+      slide.appendChild(mediaBox);
+      slidesBox.appendChild(slide);
+
+      const dot = el('button', 'dot' + (i === 0 ? ' active' : ''));
+      dot.setAttribute('aria-label', 'Слайд ' + (i + 1));
+      dot.addEventListener('click', () => { show(i); restart(); });
+      dotsBox.appendChild(dot);
+    });
+
+    slideEls = slidesBox.querySelectorAll('.slide');
+    dotEls = dotsBox.querySelectorAll('.dot');
+    current = 0;
+  }
 
   function show(i) {
     slideEls[current].classList.remove('active');
@@ -737,6 +756,11 @@
   document.getElementById('prev').addEventListener('click', () => { prev(); restart(); });
   sliderEl.addEventListener('mouseenter', stop);
   sliderEl.addEventListener('mouseleave', start);
+
+  // При переходе через порог ширины слайды пересобираются
+  mobileQuery.addEventListener('change', () => { stop(); buildSlides(); start(); });
+
+  buildSlides();
   start();
 
   // ====== НОВОСТНАЯ ЛЕНТА ======
