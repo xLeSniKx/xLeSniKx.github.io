@@ -636,23 +636,6 @@
   const catTitle = document.getElementById('catTitle');
   const catGrid = document.getElementById('catGrid');
 
-  // Включает режим игр: логотип выезжает в центр и загорается «Games»
-  function setGamesMode(isGames) {
-    clearTimeout(introTimer);
-    root.dataset.mode = isGames ? 'games' : 'default';
-    if (!isGames) {
-      root.classList.remove('games-on', 'games-intro');
-      return;
-    }
-    const r = logo.getBoundingClientRect();
-    root.style.setProperty('--dx', (window.innerWidth / 2 - (r.left + r.width / 2)) + 'px');
-    root.style.setProperty('--dy', (window.innerHeight / 2 - (r.top + r.height / 2)) + 'px');
-    root.classList.add('games-on');
-    root.classList.remove('games-intro');
-    void root.offsetWidth; // перезапуск анимации при повторном входе
-    root.classList.add('games-intro');
-    introTimer = setTimeout(() => root.classList.remove('games-intro'), 3200);
-  }
 
    let introTimer = null;
 
