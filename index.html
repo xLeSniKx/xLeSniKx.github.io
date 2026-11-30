@@ -202,6 +202,33 @@
     border-color: var(--accent);
     box-shadow: inset 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent);
   }
+  /* Переход в раздел игр */
+  .dim-fx { position: fixed; inset: 0; background: rgba(4,5,8,0.72); opacity: 0; pointer-events: none; transition: opacity 0.6s ease; z-index: 39; }
+  .games-intro .dim-fx { opacity: 1; }
+  .logo { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .games-intro .logo { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(1.5); }
+  .swap { position: relative; display: inline-block; }
+  .swap .wLabs { display: inline-block; transition: transform 0.7s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.4s ease; }
+  .swap .wGames { position: absolute; left: 0; top: 0; opacity: 0; color: var(--accent); }
+  .games-on .swap .wLabs { transform: translateY(160vh) rotate(14deg); opacity: 0; }
+  .games-intro .swap .wLabs { transition-delay: 0.35s; }
+  .games-on .swap .wGames { opacity: 1; text-shadow: 0 0 10px var(--accent), 0 0 22px var(--accent); }
+  .games-intro .swap .wGames { animation: neonOn 1.4s ease-out 1s both; }
+  .games-on .hint { display: none; }
+  @keyframes neonOn {
+    0% { opacity: 0; text-shadow: none; }
+    10% { opacity: 0.8; }
+    14% { opacity: 0.1; }
+    22% { opacity: 1; }
+    27% { opacity: 0.35; }
+    33% { opacity: 1; }
+    40% { opacity: 0.6; }
+    46% { opacity: 1; }
+    100% { opacity: 1; text-shadow: 0 0 10px var(--accent), 0 0 22px var(--accent); }
+  }
+  @media (max-width: 760px) {
+    .games-intro .logo { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(1.2); }
+  }
   
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
   .reveal.in { opacity: 1; transform: none; }
@@ -416,7 +443,7 @@
           <path d="M50 138 H150" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
           <path d="M104 153 C 92 146, 110 140, 100 134" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
         </svg>
-          <span class="name" id="logoName">LeSniK <span>Labs</span></span>
+      <span class="name">LeSniK <span class="swap"><span class="wLabs">Labs</span><span class="wGames">Games</span></span></span>
       </span>
       <svg class="hint" id="hint" viewBox="0 0 170 40" aria-hidden="true">
         <defs>
@@ -466,6 +493,7 @@
     </div>
   </div>
 </header>
+<div class="dim-fx" id="dimFx"></div>
 
 <main class="wrap">
 
@@ -608,8 +636,49 @@
   const catTitle = document.getElementById('catTitle');
   const catGrid = document.getElementById('catGrid');
 
+   let introTimer = null;
+
+  // Включает режим игр: логотип выезжает в центр и загорается «Games»
+  function setGamesMode(isGames) {
+    clearTimeout(introTimer);
+    root.dataset.mode = isGames ? 'games' : 'default';
+    if (!isGames) {
+      root.classList.remove('games-on', 'games-intro');
+      return;
+    }
+    const r = logo.getBoundingClientRect();
+    root.style.setProperty('--dx', (window.innerWidth / 2 - (r.left + r.width / 2)) + 'px');
+    root.style.setProperty('--dy', (window.innerHeight / 2 - (r.top + r.height / 2)) + 'px');
+    root.classList.add('games-on');
+    root.classList.remove('games-intro');
+    void root.offsetWidth; // перезапуск анимации при повторном входе
+    root.classList.add('games-intro');
+    introTimer = setTimeout(() => root.classList.remove('games-intro'), 3200);
+  }
+
+   let introTimer = null;
+
+  // Включает режим игр: логотип выезжает в центр и загорается «Games»
+  function setGamesMode(isGames) {
+    clearTimeout(introTimer);
+    root.dataset.mode = isGames ? 'games' : 'default';
+    if (!isGames) {
+      root.classList.remove('games-on', 'games-intro');
+      return;
+    }
+    const r = logo.getBoundingClientRect();
+    root.style.setProperty('--dx', (window.innerWidth / 2 - (r.left + r.width / 2)) + 'px');
+    root.style.setProperty('--dy', (window.innerHeight / 2 - (r.top + r.height / 2)) + 'px');
+    root.classList.add('games-on');
+    root.classList.remove('games-intro');
+    void root.offsetWidth; // перезапуск анимации при повторном входе
+    root.classList.add('games-intro');
+    introTimer = setTimeout(() => root.classList.remove('games-intro'), 3200);
+  }
+
   function route() {
-    const m = location.hash.match(/^#\/(windows|macos|linux|android)$/);
+    const m = location.hash.match(/^#\/(windows|macos|linux|android|games)$/);
+    setGamesMode(!!m && m[1] === 'games');
     if (m) {
       showCatalog(m[1]);
       homeEl.hidden = true;
@@ -621,7 +690,6 @@
     closeDrop();
     window.scrollTo(0, 0);
   }
-  window.addEventListener('hashchange', route);
 
   // ====== ПОДТВЕРЖДЕНИЕ СКАЧИВАНИЯ ======
   const confirmBox = document.getElementById('confirm');
