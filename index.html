@@ -234,6 +234,7 @@
   @media (max-width: 760px) {
     .games-intro .logo { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(1.2); }
   }
+  .dev-lead { font-size: 17px; color: var(--text-muted); max-width: 680px; margin: 0 0 24px; }
 
   
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
@@ -564,6 +565,37 @@
     <h2 id="catTitle"></h2>
     <div class="grid" id="catGrid"></div>
   </section>
+    <!-- Страница для разработчиков -->
+  <section class="catalog" id="devPage" hidden>
+    <p class="back"><a href="#/">← На главную</a></p>
+    <h2>Для разработчиков</h2>
+    <p class="dev-lead">Здесь коротко о том, как устроены программы и как можно помочь проекту. Всё открыто, код лежит на GitHub.</p>
+    <div class="install-grid">
+      <div class="install-card">
+        <h3>Что на чём написано</h3>
+        <ol>
+          <li>Snowfall: Python, сборка установщика через PyInstaller.</li>
+          <li>Pathfinder: React Native на Expo.</li>
+          <li>Track & Traction: Rust, 2D-графика без тяжёлых движков.</li>
+        </ol>
+      </div>
+      <div class="install-card">
+        <h3>Как помочь</h3>
+        <ol>
+          <li>Нашёл ошибку? Опиши её в Issues нужного репозитория: что делал, что ожидал и что вышло.</li>
+          <li>Есть идея? Напиши её в Issues или в Telegram.</li>
+          <li>Можешь проверить программу на своём железе и сообщить, как она работает.</li>
+        </ol>
+      </div>
+      <div class="install-card">
+        <h3>Где код</h3>
+        <ol>
+          <li><a class="foot-link" href="https://github.com/xLeSniKx" target="_blank" rel="noopener">Профиль на GitHub</a>: все репозитории в одном месте.</li>
+          <li><a class="foot-link" href="https://t.me/altz86" target="_blank" rel="noopener">Telegram</a>: вопросы и обсуждения.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
 
 </main>
 
@@ -574,6 +606,7 @@
       <p class="foot-title">О нас</p>
       <p class="foot-text">LeSniK Labs — небольшая студия. Делаем бесплатные программы с открытым кодом для Windows, macOS, Linux и Android. Без рекламы и без регистрации.</p>
       <a class="foot-link" href="https://t.me/altz86" target="_blank" rel="noopener">Telegram: t.me/altz86</a>
+      <br><a class="foot-link" href="#/dev">Для разработчиков</a>
     </div>
     <div>
       <button class="btn share-btn" id="shareBtn">Поделиться сайтом</button>
@@ -653,6 +686,7 @@
   // ====== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ======
   const homeEl = document.getElementById('home');
   const catalogEl = document.getElementById('catalog');
+  const devEl = document.getElementById('devPage');
   const catTitle = document.getElementById('catTitle');
   const catGrid = document.getElementById('catGrid');
 
@@ -678,16 +712,15 @@
   }
 
   function route() {
-    const m = location.hash.match(/^#\/(windows|macos|linux|android|games)$/);
-    setGamesMode(!!m && m[1] === 'games');
-    if (m) {
-      showCatalog(m[1]);
-      homeEl.hidden = true;
-      catalogEl.hidden = false;
-    } else {
-      homeEl.hidden = false;
-      catalogEl.hidden = true;
-    }
+    const h = location.hash;
+    const m = h.match(/^#\/(windows|macos|linux|android|games)$/);
+    const isCatalog = !!m;
+    const isDev = h === '#/dev';
+    setGamesMode(isCatalog && m[1] === 'games');
+    if (isCatalog) showCatalog(m[1]);
+    homeEl.hidden = isCatalog || isDev;
+    catalogEl.hidden = !isCatalog;
+    devEl.hidden = !isDev;
     closeDrop();
     window.scrollTo(0, 0);
   }
